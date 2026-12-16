@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c68">
+  <title>ចុះវត្តមានគរុនិស្សិត</title>
+  <style>
+    :root {
+      font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", sans-serif;
+      color: #203047;
+      background: #f3f6fa;
+      --navy: #123c68;
+      --line: #e2e8ef;
+      --muted: #748197;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input, select { font: inherit; }
+    .top { padding: 18px 22px; color: #fff; background: linear-gradient(110deg, #123c68, #0b2c50); }
+    .top-inner { width: min(940px, 100%); margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #ffffff24; font-size: 22px; }
+    .brand-name { font-weight: 700; font-size: 15px; }
+    .brand-subtitle { margin-top: 3px; color: #c1d0e0; font-size: 11px; }
+    main { width: min(560px, calc(100% - 28px)); margin: 34px auto; }
+    h1 { margin: 0; color: #173c62; font-size: 22px; }
+    .intro { margin: 7px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .card { padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 6px 22px #163c6110; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 4px; background: #f2f5f8; border-radius: 9px; }
+    .tab { min-height: 38px; border: 0; border-radius: 7px; color: #65748a; background: transparent; font-size: 12px; cursor: pointer; }
+    .tab.active { color: var(--navy); background: #fff; box-shadow: 0 1px 5px #18355316; font-weight: 700; }
+    form { margin-top: 19px; }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    label { color: #52647a; font-size: 11px; font-weight: 600; }
+    input, select { width: 100%; min-height: 42px; padding: 9px 11px; color: #203047; background: #fff; border: 1px solid #dfe5ec; border-radius: 8px; outline: none; }
+    input:focus, select:focus { border-color: #78a8d7; box-shadow: 0 0 0 3px #2874bd1a; }
+    .help { margin: -4px 0 14px; color: var(--muted); font-size: 10px; line-height: 1.8; }
+    .button { width: 100%; min-height: 42px; padding: 9px 14px; color: #fff; background: var(--navy); border: 0; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .button:hover { background: #0b2c50; }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .student-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .student-grade { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .logout { padding: 7px 10px; color: #52647a; background: #fff; border: 1px solid var(--line); border-radius: 7px; font-size: 10px; cursor: pointer; }
+    .date-label { margin: 18px 0; padding: 11px 12px; color: #415770; background: #f5f8fb; border-radius: 8px; font-size: 11px; }
+    .toast { margin-top: 14px; padding: 11px 12px; color: #176345; background: #e8f6ef; border-radius: 8px; font-size: 11px; line-height: 1.8; }
+    .toast.error { color: #a52e38; background: #fdebed; }
+    .notice { margin-top: 16px; padding-top: 13px; border-top: 1px solid #edf0f4; color: #7a8798; font-size: 10px; line-height: 1.8; }
+    [hidden] { display: none !important; }
+    @media (max-width: 500px) { .top { padding: 14px; } main { margin-top: 24px; } .card { padding: 17px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand-mark" aria-hidden="true">✓</div>
+      <div><div class="brand-name">ប្រព័ន្ធវត្តមានគរុនិស្សិត</div><div class="brand-subtitle">ផ្ទាំងចុះវត្តមានសម្រាប់គរុនិស្សិត</div></div>
+    </div>
+  </header>
+  <main>
+    <section id="auth-view">
+      <h1>ចុះវត្តមានដោយខ្លួនឯង</h1>
+      <p class="intro">ចូលគណនី ឬបង្កើតគណនីដើម្បីចុះវត្តមានម៉ោងរៀនរបស់អ្នក។</p>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="login-tab" type="button" role="tab" aria-selected="true">ចូលគណនី</button>
+          <button class="tab" id="signup-tab" type="button" role="tab" aria-selected="false">បង្កើតគណនី</button>
+        </div>
+        <form id="login-form">
+          <div class="field"><label for="login-id">អត្តលេខគរុនិស្សិត</label><input id="login-id" required autocomplete="username"></div>
+          <div class="field"><label for="login-password">លេខសម្ងាត់</label><input id="login-password" type="password" required autocomplete="current-password"></div>
+          <button class="button" type="submit">ចូលគណនី</button>
+        </form>
+        <form id="signup-form" hidden>
+          <div class="field"><label for="signup-id">អត្តលេខគរុនិស្សិត</label><input id="signup-id" required autocomplete="username"></div>
+          <div class="field"><label for="signup-dob">ថ្ងៃខែឆ្នាំកំណើត</label><input id="signup-dob" type="date" autocomplete="bday"></div>
+          <div class="field"><label for="signup-name">ឈ្មោះពេញ</label><input id="signup-name" autocomplete="name"></div>
+          <p class="help">បញ្ចូលថ្ងៃខែឆ្នាំកំណើតតាមបញ្ជីឈ្មោះ។ ប្រសិនបើបញ្ជីគ្មានថ្ងៃកំណើត សូមបញ្ចូលឈ្មោះពេញឲ្យត្រូវតាមបញ្ជី។ ការផ្ទៀងផ្ទាត់តាមឈ្មោះមានសុវត្ថិភាពទាបជាង—សូមឲ្យរដ្ឋបាលបំពេញថ្ងៃកំណើតក្នុង Excel។</p>
+          <div class="field"><label for="signup-password">បង្កើតលេខសម្ងាត់ (យ៉ាងតិច ៨ តួ)</label><input id="signup-password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></div>
+          <div class="field"><label for="signup-confirm">បញ្ជាក់លេខសម្ងាត់</label><input id="signup-confirm" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></div>
+          <button class="button" type="submit">បង្កើតគណនី</button>
+        </form>
+        <div class="notice">សម្រាប់សុវត្ថិភាព សូមប្រើការតភ្ជាប់ HTTPS នៅពេលចូលពីទូរស័ព្ទតាមបណ្ដាញសាលា។ បើភ្លេចលេខសម្ងាត់ សូមទាក់ទងរដ្ឋបាល។</div>
+      </div>
+    </section>
+
+    <section id="attendance-view" hidden>
+      <div class="card">
+        <div class="student-header">
+          <div><h1 id="student-name"></h1><div class="student-grade" id="student-info"></div></div>
+          <button class="logout" id="logout" type="button">ចាកចេញ</button>
+        </div>
+        <div class="date-label" id="today-label"></div>
+        <form id="checkin-form">
+          <div class="field"><label for="checkin-subject">មុខវិជ្ជា</label><select id="checkin-subject" required></select></div>
+          <div class="field"><label for="checkin-shift">ម៉ោងរៀន</label><select id="checkin-shift" required></select></div>
+          <button class="button" type="submit">ចុះវត្តមាន</button>
+        </form>
+        <div class="notice">ថ្នាក់របស់អ្នកត្រូវបានកំណត់តាមអត្តលេខ។ អាចចុះបានតែក្នុងថ្ងៃបច្ចុប្បន្ន ហើយមួយដងក្នុងមួយមុខវិជ្ជា និងម៉ោង។</div>
+      </div>
+    </section>
+    <div class="toast" id="message" role="status" aria-live="polite" hidden></div>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      const SUBJECTS = ["ចិត្តវិទ្យា", "គរុកោសល្យ", "ស្រាវជ្រាវអប់រំ", "ចំណេះដឹង(គ ខ វ ស)"];
+      const SHIFTS = ["១ ដល់ ២", "២ ដល់ ៣", "៣ ដល់ ៤", "៤ ដល់ ៥"];
+      const $ = (selector) => document.querySelector(selector);
+      let student = null;
+      let serverDate = "";
+
+      function showMessage(text, isError) {
+        const element = $("#message");
+        element.textContent = text;
+        element.classList.toggle("error", Boolean(isError));
+        element.hidden = false;
+      }
+
+      async function request(path, data) {
+        let response;
+        try {
+          response = await fetch(path, {
+            method: data ? "POST" : "GET",
+            credentials: "same-origin",
+            headers: data ? { "Content-Type": "application/json" } : {},
+            body: data ? JSON.stringify(data) : undefined
+          });
+        } catch (error) {
+          throw new Error("មិនអាចភ្ជាប់ទៅ Server បានទេ។ សូមឲ្យរដ្ឋបាលបើក start-server.bat រួចសាកម្ដងទៀត។");
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "សំណើមិនអាចបញ្ចប់បានទេ។");
+        return result;
+      }
+
+      function fillSelect(selector, values) {
+        const select = $(selector);
+        values.forEach((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          select.appendChild(option);
+        });
+      }
+
+      function showStudentView(profile, today) {
+        student = profile;
+        serverDate = today;
+        $("#auth-view").hidden = true;
+        $("#attendance-view").hidden = false;
+        $("#student-name").textContent = profile.name;
+        $("#student-info").textContent = `អត្តលេខ ${profile.student_id} · ថ្នាក់ ${profile.grade}`;
+        $("#today-label").textContent = `កាលបរិច្ឆេទចុះវត្តមាន៖ ${serverDate}`;
+        $("#message").hidden = true;
+      }
+
+      function showAuthView() {
+        student = null;
+        $("#attendance-view").hidden = true;
+        $("#auth-view").hidden = false;
+      }
+
+      $("#login-tab").addEventListener("click", () => {
+        $("#login-tab").classList.add("active");
+        $("#signup-tab").classList.remove("active");
+        $("#login-tab").setAttribute("aria-selected", "true");
+        $("#signup-tab").setAttribute("aria-selected", "false");
+        $("#login-form").hidden = false;
+        $("#signup-form").hidden = true;
+        $("#message").hidden = true;
+      });
+      $("#signup-tab").addEventListener("click", () => {
+        $("#signup-tab").classList.add("active");
+        $("#login-tab").classList.remove("active");
+        $("#signup-tab").setAttribute("aria-selected", "true");
+        $("#login-tab").setAttribute("aria-selected", "false");
+        $("#signup-form").hidden = false;
+        $("#login-form").hidden = true;
+        $("#message").hidden = true;
+      });
+
+      $("#login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+          await request("/api/login", {
+            student_id: $("#login-id").value.trim(),
+            password: $("#login-password").value
+          });
+          const result = await request("/api/me");
+          showStudentView(result.student, result.today);
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("#signup-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = $("#signup-password").value;
+        if (password !== $("#signup-confirm").value) {
+          showMessage("លេខសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។", true);
+          return;
+        }
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+          await request("/api/signup", {
+            student_id: $("#signup-id").value.trim(),
+            birth_date: $("#signup-dob").value,
+            name: $("#signup-name").value.trim(),
+            password
+          });
+          const result = await request("/api/me");
+          showStudentView(result.student, result.today);
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("#checkin-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+          await request("/api/self-attendance", {
+            date: serverDate,
+            subject: $("#checkin-subject").value,
+            shift: $("#checkin-shift").value
+          });
+          showMessage("បានចុះវត្តមានដោយជោគជ័យ។", false);
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $("#logout").addEventListener("click", async () => {
+        try {
+          await request("/api/logout", {});
+          showAuthView();
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      fillSelect("#checkin-subject", SUBJECTS);
+      fillSelect("#checkin-shift", SHIFTS);
+      request("/api/me").then((result) => {
+        showStudentView(result.student, result.today);
+      }).catch((error) => {
+        if (!error.message.includes("ចូលគណនី")) showMessage(error.message, true);
+      });
+    }());
+  </script>
+</body>
+</html>

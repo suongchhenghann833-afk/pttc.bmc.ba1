@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c68">
+  <title>ប្រព័ន្ធគ្រប់គ្រងវត្តមានគរុនិស្សិត</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #123c68;
+      --navy-deep: #0b2c50;
+      --blue: #2874bd;
+      --blue-light: #eaf3fc;
+      --ink: #203047;
+      --muted: #748197;
+      --line: #e6ebf1;
+      --surface: #fff;
+      --page: #f4f7fb;
+      --green: #16835d;
+      --green-bg: #e7f6ef;
+      --yellow: #a46b08;
+      --yellow-bg: #fff4d8;
+      --red: #c23e49;
+      --red-bg: #fdebed;
+      font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 26px 17px;
+      color: #fff; background: linear-gradient(165deg, var(--navy), var(--navy-deep));
+      display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 30px; }
+    .brand-mark {
+      width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center;
+      background: rgba(255,255,255,.15); font-size: 23px;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.55; }
+    .brand-subtitle { color: #bfcee0; font-size: 11px; }
+    .nav-label { color: #9fb3ca; font-size: 11px; padding: 0 12px 9px; }
+    .nav-list { display: grid; gap: 7px; }
+    .nav-button {
+      width: 100%; display: flex; gap: 12px; align-items: center; text-align: left;
+      border: 0; border-radius: 10px; padding: 12px; color: #dbe5f0; background: transparent;
+      font-size: 13px; transition: background .15s, color .15s;
+    }
+    .nav-button:hover, .nav-button.active { color: #fff; background: rgba(255,255,255,.14); }
+    .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+    .sidebar-note { margin-top: auto; padding: 14px 12px; border-top: 1px solid rgba(255,255,255,.14); color: #b7c8dc; font-size: 11px; line-height: 1.8; }
+    .sidebar-note a { color: #fff; }
+    .main { min-width: 0; }
+    .topbar {
+      height: 76px; padding: 0 34px; background: var(--surface); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .profile { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .profile-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-light); color: var(--navy); font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .server-status { color: #64748b; font-size: 10px; white-space: nowrap; }
+    .server-status.online { color: #16835d; }
+    .server-status.offline { color: #c23e49; }
+    .self-checkin-link { text-decoration: none; white-space: nowrap; }
+    .admin-logout { min-height: 34px; padding: 6px 10px; white-space: nowrap; }
+    .content { width: min(1240px, 100%); margin: 0 auto; padding: 30px 34px 50px; }
+    .page-heading { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 23px; }
+    h1 { margin: 0; font-size: 23px; line-height: 1.5; color: #172f4d; }
+    .page-description { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .date-chip { padding: 9px 13px; background: #fff; border: 1px solid var(--line); border-radius: 9px; color: #53647b; font-size: 12px; white-space: nowrap; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 4px 16px rgba(31,60,91,.035); }
+    .panel + .panel { margin-top: 18px; }
+    .panel-header { padding: 18px 21px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .panel-subtitle { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .panel-body { padding: 20px 21px; }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(125px, 1fr)); gap: 14px; }
+    .field { display: grid; gap: 7px; }
+    .field label { color: #5b6b80; font-size: 11px; font-weight: 600; }
+    .field input, .field select, .search-input, .month-input {
+      width: 100%; min-height: 40px; padding: 8px 11px; color: var(--ink); background: #fff;
+      border: 1px solid #dfe5ec; border-radius: 8px; outline: none;
+    }
+    .field input:focus, .field select:focus, .search-input:focus, .month-input:focus, textarea:focus { border-color: #78a8d7; box-shadow: 0 0 0 3px rgba(40,116,189,.1); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .student-count { color: var(--muted); font-size: 11px; }
+    .button {
+      min-height: 38px; border: 1px solid transparent; border-radius: 8px; padding: 8px 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 12px; font-weight: 600; transition: background .15s, border-color .15s;
+    }
+    .button-primary { background: var(--navy); color: #fff; }
+    .button-primary:hover { background: var(--navy-deep); }
+    .button-secondary { background: #fff; color: #40536b; border-color: #dfe5ec; }
+    .button-secondary:hover { background: #f7f9fc; border-color: #c8d3df; }
+    .button-soft { color: var(--blue); background: var(--blue-light); }
+    .button-soft:hover { background: #deedfb; }
+    .button-danger { color: var(--red); background: var(--red-bg); }
+    .button-small { min-height: 31px; padding: 5px 9px; font-size: 11px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 11px 13px; text-align: left; white-space: nowrap; color: #718096; background: #f8fafc; font-size: 10px; font-weight: 700; }
+    td { padding: 11px 13px; border-top: 1px solid #edf0f4; font-size: 12px; }
+    tbody tr:hover { background: #fbfcfe; }
+    .number-cell { width: 60px; color: var(--muted); }
+    .student-name { font-weight: 600; }
+    .student-id { margin-top: 3px; color: #8a96a7; font-size: 10px; }
+    .status-group { display: flex; gap: 6px; min-width: 255px; }
+    .status-option { position: relative; }
+    .status-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .status-option span {
+      min-width: 47px; height: 29px; padding: 5px 8px; display: inline-flex; justify-content: center; align-items: center;
+      color: #6d798a; background: #fff; border: 1px solid #e1e6ed; border-radius: 7px; font-size: 11px; cursor: pointer;
+    }
+    .status-option input:checked + span { color: #fff; background: var(--navy); border-color: var(--navy); }
+    .status-option input:focus-visible + span { outline: 3px solid rgba(40,116,189,.2); }
+    .table-empty { padding: 32px 12px; color: var(--muted); text-align: center; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; margin-bottom: 18px; }
+    .summary-card { padding: 15px 16px; background: #fff; border: 1px solid var(--line); border-radius: 11px; }
+    .summary-label { color: var(--muted); font-size: 10px; }
+    .summary-value { margin-top: 7px; font-size: 22px; font-weight: 700; color: #173c62; }
+    .summary-hint { margin-top: 3px; color: #8995a5; font-size: 10px; }
+    .report-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .report-tables .panel { margin-top: 0; min-width: 0; }
+    .report-controls { display: flex; gap: 9px; align-items: end; flex-wrap: wrap; }
+    .report-controls .field { min-width: 170px; }
+    .report-controls .button { margin-bottom: 0; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 20px; font-size: 10px; white-space: nowrap; }
+    .badge-green { color: var(--green); background: var(--green-bg); }
+    .badge-yellow { color: var(--yellow); background: var(--yellow-bg); }
+    .badge-red { color: var(--red); background: var(--red-bg); }
+    .badge-neutral { color: #52657c; background: #eef2f6; }
+    .section-heading { margin: 25px 0 12px; font-size: 14px; }
+    .muted { color: var(--muted); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 5; padding: 20px; display: grid; place-items: center; background: rgba(12,28,47,.46); }
+    .modal { width: min(560px, 100%); background: #fff; border-radius: 13px; box-shadow: 0 20px 60px rgba(12,28,47,.24); }
+    .setup-modal { width: min(700px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; }
+    .modal-header { padding: 18px 21px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { margin: 0; font-size: 15px; }
+    .modal-body { padding: 20px 21px; }
+    .modal-footer { padding: 14px 21px 19px; display: flex; justify-content: flex-end; gap: 9px; }
+    .close-button { border: 0; background: transparent; color: #758398; font-size: 22px; }
+    .setup-menu { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .setup-menu:last-child { padding-bottom: 0; border-bottom: 0; }
+    .setup-menu h3 { margin: 0 0 10px; color: var(--navy); font-size: 13px; }
+    .setup-password-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    textarea { width: 100%; min-height: 170px; padding: 11px; border: 1px solid #dfe5ec; border-radius: 8px; resize: vertical; outline: none; font-size: 12px; }
+    .help-text { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; max-width: min(420px, calc(100vw - 48px)); padding: 12px 16px; color: #fff; background: #263d58; border-radius: 9px; box-shadow: 0 8px 25px rgba(20,40,65,.2); font-size: 12px; }
+    .toast.error { background: #a72c38; }
+    [hidden] { display: none !important; }
+    .print-header { display: none; }
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 210px minmax(0,1fr); }
+      .content { padding: 25px 22px 40px; }
+      .topbar { padding: 0 22px; }
+      .filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .report-tables { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .app-shell { display: block; }
+      .sidebar { position: static; width: 100%; height: auto; padding: 12px 14px; }
+      .brand { padding: 0 5px 12px; }
+      .brand-mark { width: 37px; height: 37px; }
+      .nav-label, .sidebar-note { display: none; }
+      .nav-list { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .nav-button { justify-content: center; gap: 6px; padding: 9px 5px; font-size: 10px; }
+      .nav-icon { width: auto; font-size: 16px; }
+      .topbar { height: 57px; padding: 0 16px; }
+      .topbar-actions { gap: 7px; }
+      .topbar .profile { display: none; }
+      .server-status { display: none; }
+      .self-checkin-link { min-height: 34px; padding: 6px 9px; font-size: 10px; }
+      .admin-logout { min-height: 34px; padding: 6px 8px; font-size: 10px; }
+      .content { padding: 22px 14px 36px; }
+      .page-heading { display: block; }
+      .date-chip { display: inline-block; margin-top: 12px; }
+      .filters { grid-template-columns: 1fr 1fr; gap: 11px; }
+      .setup-password-fields { grid-template-columns: 1fr; }
+      .panel-header, .panel-body { padding-left: 15px; padding-right: 15px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .report-controls .field { flex: 1; }
+    }
+    @media print {
+      body { background: #fff; }
+      .sidebar, .topbar, .page-heading, .no-print, .toast { display: none !important; }
+      .app-shell { display: block; }
+      .content { width: 100%; padding: 0; }
+      .print-header { display: block; text-align: center; margin: 0 0 20px; }
+      .print-header h1 { font-size: 19px; }
+      .print-header p { margin: 5px 0; font-size: 11px; }
+      .panel, .summary-card { box-shadow: none; break-inside: avoid; }
+      .panel { border-color: #cbd2da; }
+      .report-tables { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .report-tables .panel { break-inside: avoid; }
+      th, td { padding: 6px 7px; font-size: 9px; }
+      .summary-grid { gap: 7px; }
+      .summary-value { font-size: 17px; }
+      .section-heading { margin-top: 16px; }
+      @page { margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✓</div>
+        <div>
+          <div class="brand-title">ប្រព័ន្ធវត្តមាន</div>
+          <div class="brand-subtitle">គ្រប់គ្រងគរុនិស្សិត</div>
+        </div>
+      </div>
+      <div class="nav-label">ម៉ឺនុយចម្បង</div>
+      <nav class="nav-list" aria-label="ម៉ឺនុយចម្បង">
+        <button class="nav-button" type="button" data-page="attendance"><span class="nav-icon">▦</span> ស្រង់វត្តមាន</button>
+        <button class="nav-button" type="button" data-page="students"><span class="nav-icon">♙</span> គរុនិស្សិត</button>
+        <button class="nav-button" type="button" data-page="reports"><span class="nav-icon">▤</span> របាយការណ៍</button>
+      </nav>
+      <div class="sidebar-note">ម៉ឺនុយនីមួយៗមានលេខសម្ងាត់ដាច់ដោយឡែក។<br>ផ្ទាំងគរុនិស្សិត៖ <a href="/student.html" target="_blank" rel="noopener">បើកទំព័រចុះវត្តមាន</a></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">ប្រព័ន្ធគ្រប់គ្រង <span class="muted">/</span> <strong id="breadcrumb-current">ស្រង់វត្តមាន</strong></div>
+        <div class="topbar-actions">
+          <span class="server-status" id="server-status" role="status">កំពុងពិនិត្យ Server…</span>
+          <a class="button button-primary self-checkin-link" href="student.html" target="_blank" rel="noopener">♙ គរុនិស្សិត ចុះវត្តមាន</a>
+          <div class="profile"><div class="profile-avatar">រ</div><span>រដ្ឋបាល</span></div>
+          <button class="button button-secondary admin-logout" id="admin-logout" type="button">ចាកចេញ</button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page" id="page-locked">
+          <div class="page-heading">
+            <div><h1>សូមជ្រើសរើសម៉ឺនុយ</h1><p class="page-description">ចុចម៉ឺនុយដែលអ្នកចង់ប្រើ ហើយបញ្ចូលលេខសម្ងាត់សម្រាប់ម៉ឺនុយនោះ។</p></div>
+          </div>
+        </section>
+        <section class="page" id="page-attendance" hidden>
+          <div class="page-heading">
+            <div><h1>ស្រង់វត្តមានគរុនិស្សិត</h1><p class="page-description">កត់ត្រាវត្តមានតាមកាលបរិច្ឆេទ ថ្នាក់ មុខវិជ្ជា និងម៉ោងរៀន។</p></div>
+            <div class="date-chip" id="today-label"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2 class="panel-title">ព័ត៌មានម៉ោងរៀន</h2><div class="panel-subtitle">ជ្រើសរើសព័ត៌មានមុនពេលកត់ត្រាវត្តមាន</div></div></div>
+            <div class="panel-body">
+              <div class="filters">
+                <div class="field"><label for="attendance-date">កាលបរិច្ឆេទ</label><input id="attendance-date" type="date"></div>
+                <div class="field"><label for="attendance-grade">ថ្នាក់</label><select id="attendance-grade"></select></div>
+                <div class="field"><label for="attendance-subject">មុខវិជ្ជា</label><select id="attendance-subject"></select></div>
+                <div class="field"><label for="attendance-shift">ម៉ោងរៀន</label><select id="attendance-shift"></select></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div><h2 class="panel-title">បញ្ជីវត្តមាន</h2><div class="panel-subtitle" id="attendance-caption"></div></div>
+              <span class="student-count" id="attendance-count"></span>
+            </div>
+            <div class="panel-body">
+              <div class="toolbar no-print" style="margin-bottom:14px">
+                <div class="toolbar-left"><button class="button button-soft" id="mark-all" type="button">✓ កំណត់វត្តមានទាំងអស់</button></div>
+                <div class="toolbar-right"><button class="button button-primary" id="save-attendance" type="button">រក្សាទុកវត្តមាន</button></div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ល.រ</th><th>គរុនិស្សិត</th><th>ស្ថានភាពវត្តមាន</th></tr></thead>
+                  <tbody id="attendance-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-students" hidden>
+          <div class="page-heading">
+            <div><h1>បញ្ជីគរុនិស្សិត</h1><p class="page-description">មើល និងគ្រប់គ្រងបញ្ជីគរុនិស្សិតតាមថ្នាក់។</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div><h2 class="panel-title">គ្រប់គ្រងបញ្ជីឈ្មោះ</h2><div class="panel-subtitle">អាចបន្ថែមម្នាក់ៗ ឬនាំចូលបញ្ជីពី Excel/CSV</div></div></div>
+            <div class="panel-body">
+              <div class="toolbar">
+                <div class="toolbar-left">
+                  <div class="field"><label for="student-grade-filter">ថ្នាក់</label><select id="student-grade-filter"></select></div>
+                  <input class="search-input" id="student-search" type="search" placeholder="ស្វែងរកឈ្មោះ ឬលេខសម្គាល់" aria-label="ស្វែងរកគរុនិស្សិត">
+                </div>
+                <div class="toolbar-right">
+                  <button class="button button-secondary" id="open-import" type="button">⇧ នាំចូលពី Excel/CSV</button>
+                  <button class="button button-primary" id="open-add" type="button">＋ បន្ថែមគរុនិស្សិត</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ល.រ</th><th>លេខសម្គាល់</th><th>ឈ្មោះគរុនិស្សិត</th><th>ថ្នាក់</th><th>គណនីចូល</th></tr></thead>
+                <tbody id="student-body"></tbody>
+              </table>
+            </div>
+            <div class="panel-body" id="student-footer"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-reports" hidden>
+          <div class="print-header">
+            <p>ព្រះរាជាណាចក្រកម្ពុជា</p><p>ជាតិ សាសនា ព្រះមហាក្សត្រ</p>
+            <h1>របាយការណ៍វត្តមានគរុនិស្សិតប្រចាំខែ</h1>
+            <p id="print-month"></p>
+          </div>
+          <div class="page-heading">
+            <div><h1>របាយការណ៍ប្រចាំខែ</h1><p class="page-description">សង្ខេបទិន្នន័យវត្តមានតាមថ្នាក់ មុខវិជ្ជា និងគរុនិស្សិត។</p></div>
+          </div>
+          <div class="panel no-print">
+            <div class="panel-body">
+              <div class="toolbar">
+                <div class="toolbar-left report-controls">
+                  <div class="field"><label for="report-month">ខែដែលត្រូវរាយការណ៍</label><input class="month-input" id="report-month" type="month"></div>
+                </div>
+                <div class="toolbar-right">
+                  <button class="button button-secondary" id="export-report" type="button">⇩ ទាញយក Excel / CSV</button>
+                  <button class="button button-primary" id="print-report" type="button">▣ បោះពុម្ពរបាយការណ៍</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="summary-grid" id="report-summary"></div>
+          <div class="report-tables">
+            <div class="panel">
+              <div class="panel-header"><div><h2 class="panel-title">សង្ខេបតាមថ្នាក់</h2><div class="panel-subtitle">ចំនួនកំណត់ត្រាសរុបក្នុងខែ</div></div></div>
+              <div class="table-wrap"><table><thead><tr><th>ថ្នាក់</th><th>វត្តមាន</th><th>មានច្បាប់</th><th>គ្មានច្បាប់</th><th>មកយឺត</th></tr></thead><tbody id="class-report-body"></tbody></table></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2 class="panel-title">សង្ខេបតាមមុខវិជ្ជា</h2><div class="panel-subtitle">លទ្ធផលវត្តមានតាមមុខវិជ្ជា</div></div></div>
+              <div class="table-wrap"><table><thead><tr><th>មុខវិជ្ជា</th><th>វត្តមាន</th><th>មានច្បាប់</th><th>គ្មានច្បាប់</th><th>មកយឺត</th></tr></thead><tbody id="subject-report-body"></tbody></table></div>
+            </div>
+          </div>
+          <h2 class="section-heading">តារាងតាមដានវិន័យគរុនិស្សិតម្នាក់ៗ</h2>
+          <div class="panel">
+            <div class="table-wrap">
+              <table><thead><tr><th>ល.រ</th><th>ឈ្មោះគរុនិស្សិត</th><th>ថ្នាក់</th><th>វត្តមាន</th><th>មានច្បាប់</th><th>គ្មានច្បាប់</th><th>មកយឺត</th><th>ស្ថានភាព</th></tr></thead><tbody id="discipline-report-body"></tbody></table>
+            </div>
+            <div class="panel-body muted" id="report-empty" hidden style="font-size:11px;text-align:center">មិនទាន់មានទិន្នន័យវត្តមានសម្រាប់ខែនេះទេ។</div>
+          </div>
+          <div class="panel no-print" style="margin-top:18px">
+            <div class="panel-header"><div><h2 class="panel-title">កំណត់ត្រាវត្តមានលម្អិត</h2><div class="panel-subtitle">អាចលុបកំណត់ត្រារបស់គរុនិស្សិតម្នាក់ៗបាន។ ការលុបមិនអាចត្រឡប់វិញបានទេ។</div></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>កាលបរិច្ឆេទ</th><th>គរុនិស្សិត</th><th>ថ្នាក់</th><th>មុខវិជ្ជា</th><th>ម៉ោងរៀន</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr></thead>
+                <tbody id="attendance-record-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="print-header" style="display:none" id="signature-block">
+            <div style="display:flex;justify-content:space-around;margin-top:35px;font-size:11px">
+              <div>បានឃើញ និងឯកភាព<br><br><br>....................................<br>នាយក/នាយិកា</div>
+              <div>ថ្ងៃ........ខែ........ឆ្នាំ........<br><br><br>....................................<br>អ្នករៀបចំរបាយការណ៍</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="menu-password-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menu-password-title">
+      <div class="modal-header"><h2 id="menu-password-title">បញ្ចូលលេខសម្ងាត់ម៉ឺនុយ</h2><button class="close-button" data-close-menu-password type="button" aria-label="បិទ">×</button></div>
+      <form id="menu-password-form">
+        <div class="modal-body">
+          <div class="field"><label id="menu-password-label" for="menu-password-input"></label><input id="menu-password-input" type="password" minlength="12" maxlength="128" required autocomplete="current-password"></div>
+          <p class="help-text">ម៉ឺនុយនីមួយៗប្រើលេខសម្ងាត់ផ្សេងគ្នា។</p>
+        </div>
+        <div class="modal-footer"><button class="button button-secondary" data-close-menu-password type="button">បោះបង់</button><button class="button button-primary" type="submit">ផ្ទៀងផ្ទាត់</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="menu-setup-modal" hidden>
+    <div class="modal setup-modal" role="dialog" aria-modal="true" aria-labelledby="menu-setup-title">
+      <div class="modal-header"><h2 id="menu-setup-title">កំណត់លេខសម្ងាត់ម៉ឺនុយ</h2></div>
+      <form id="menu-setup-form">
+        <div class="modal-body">
+          <p class="help-text" style="margin-top:0">កំណត់លេខសម្ងាត់ផ្សេងគ្នាសម្រាប់ម៉ឺនុយនីមួយៗ។ លេខសម្ងាត់នីមួយៗត្រូវមានយ៉ាងតិច ១២ តួអក្សរ។</p>
+          <section class="setup-menu">
+            <h3>ស្រង់វត្តមាន</h3>
+            <div class="setup-password-fields">
+              <div class="field"><label for="setup-attendance-password">លេខសម្ងាត់</label><input id="setup-attendance-password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+              <div class="field"><label for="setup-attendance-confirm">បញ្ជាក់លេខសម្ងាត់</label><input id="setup-attendance-confirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+            </div>
+          </section>
+          <section class="setup-menu">
+            <h3>គរុនិស្សិត</h3>
+            <div class="setup-password-fields">
+              <div class="field"><label for="setup-students-password">លេខសម្ងាត់</label><input id="setup-students-password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+              <div class="field"><label for="setup-students-confirm">បញ្ជាក់លេខសម្ងាត់</label><input id="setup-students-confirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+            </div>
+          </section>
+          <section class="setup-menu">
+            <h3>របាយការណ៍</h3>
+            <div class="setup-password-fields">
+              <div class="field"><label for="setup-reports-password">លេខសម្ងាត់</label><input id="setup-reports-password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+              <div class="field"><label for="setup-reports-confirm">បញ្ជាក់លេខសម្ងាត់</label><input id="setup-reports-confirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div>
+            </div>
+          </section>
+        </div>
+        <div class="modal-footer"><button class="button button-primary" type="submit">រក្សាទុកលេខសម្ងាត់</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="student-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+      <div class="modal-header"><h2 id="student-modal-title">បន្ថែមគរុនិស្សិត</h2><button class="close-button" data-close-modal type="button" aria-label="បិទ">×</button></div>
+      <form id="student-form">
+        <div class="modal-body">
+          <div class="field"><label for="new-student-name">ឈ្មោះគរុនិស្សិត</label><input id="new-student-name" required maxlength="100" placeholder="បញ្ចូលឈ្មោះ"></div>
+          <div class="field" style="margin-top:14px"><label for="new-student-id">លេខសម្គាល់ (អាចទុកទទេ)</label><input id="new-student-id" maxlength="40" placeholder="ប្រព័ន្ធនឹងបង្កើតលេខសម្គាល់ដោយស្វ័យប្រវត្តិ"></div>
+          <div class="field" style="margin-top:14px"><label for="new-student-grade">ថ្នាក់</label><select id="new-student-grade" required></select></div>
+        </div>
+        <div class="modal-footer"><button class="button button-secondary" data-close-modal type="button">បោះបង់</button><button class="button button-primary" type="submit">រក្សាទុក</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="import-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-header"><h2 id="import-modal-title">នាំចូលគរុនិស្សិតពី Excel/CSV</h2><button class="close-button" data-close-modal type="button" aria-label="បិទ">×</button></div>
+      <div class="modal-body">
+        <div class="field"><label for="import-grade">ថ្នាក់សម្រាប់បញ្ជីនេះ</label><select id="import-grade"></select></div>
+        <div class="field" style="margin-top:14px"><label for="import-text">បិទភ្ជាប់ទិន្នន័យ</label><textarea id="import-text" placeholder="លេខសម្គាល់,ឈ្មោះ&#10;ST-001,សុខ ស្រីពៅ&#10;ST-002,ចាន់ ដារ៉ា"></textarea></div>
+        <p class="help-text">មួយជួរក្នុងមួយគរុនិស្សិត។ អាចដាក់ជួរឈរ «លេខសម្គាល់, ឈ្មោះ» ឬបិទភ្ជាប់ឈ្មោះតែមួយជួរឈរ។ ទទួលយកសញ្ញាក្បៀស ឬ Tab។</p>
+      </div>
+      <div class="modal-footer"><button class="button button-secondary" data-close-modal type="button">បោះបង់</button><button class="button button-primary" id="import-submit" type="button">នាំចូលបញ្ជី</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEYS = { attendance: "teacher-attendance-records-v1" };
+      const GRADES = ["ក", "ខ", "គ", "ឃ", "ង", "ច", "ឆ", "ជ"];
+      const MENU_LABELS = { attendance: "ស្រង់វត្តមាន", students: "គរុនិស្សិត", reports: "របាយការណ៍" };
+      const SUBJECTS = ["ចិត្តវិទ្យា", "គរុកោសល្យ", "ស្រាវជ្រាវអប់រំ", "ចំណេះដឹង(គ ខ វ ស)"];
+      const SHIFTS = ["១ ដល់ ២", "២ ដល់ ៣", "៣ ដល់ ៤", "៤ ដល់ ៥"];
+      const STATUSES = [
+        { code: "P", label: "វត្តមាន" },
+        { code: "L", label: "មានច្បាប់ (ច)" },
+        { code: "A", label: "គ្មានច្បាប់ (អ)" },
+        { code: "T", label: "មកយឺត (យ)" }
+      ];
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+      const today = new Date();
+      const localDate = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      };
+      const monthValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+      let students = [];
+      let records = readStorage(STORAGE_KEYS.attendance, {});
+      let drafts = {};
+      let toastTimer;
+      let pendingMenu = "";
+      let setupStatusReady = false;
+      let setupRequired = false;
+      const authorizedMenus = new Set();
+
+      function readStorage(key, fallback) {
+        const value = localStorage.getItem(key);
+        if (value === null) return fallback;
+        try {
+          return JSON.parse(value);
+        } catch (error) {
+          console.error(`Unable to read saved data for ${key}.`, error);
+          return fallback;
+        }
+      }
+
+      function showToast(message, isError) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.toggle("error", Boolean(isError));
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3500);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[character]));
+      }
+
+      function fillSelect(select, options, includeAll) {
+        select.innerHTML = "";
+        if (includeAll) {
+          const all = document.createElement("option");
+          all.value = "";
+          all.textContent = "គ្រប់ថ្នាក់";
+          select.appendChild(all);
+        }
+        options.forEach((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          select.appendChild(option);
+        });
+      }
+
+      fillSelect($("#attendance-grade"), GRADES, false);
+      fillSelect($("#student-grade-filter"), GRADES, true);
+      fillSelect($("#new-student-grade"), GRADES, false);
+      fillSelect($("#import-grade"), GRADES, false);
+      fillSelect($("#attendance-subject"), SUBJECTS, false);
+      fillSelect($("#attendance-shift"), SHIFTS, false);
+      $("#attendance-date").value = localDate(today);
+      $("#report-month").value = monthValue;
+      $("#today-label").textContent = new Intl.DateTimeFormat("km-KH", { dateStyle: "full" }).format(today);
+
+      function sessionKey() {
+        return [
+          $("#attendance-date").value,
+          $("#attendance-grade").value,
+          $("#attendance-subject").value,
+          $("#attendance-shift").value
+        ].join("|");
+      }
+
+      function selectedStudents() {
+        return students.filter((student) => student.grade === $("#attendance-grade").value);
+      }
+
+      function renderAttendance() {
+        const grade = $("#attendance-grade").value;
+        const currentStudents = selectedStudents();
+        const key = sessionKey();
+        const saved = records[key] || {};
+        const draft = drafts[key] || {};
+        $("#attendance-caption").textContent = `${grade} · ${$("#attendance-subject").value} · ${$("#attendance-shift").value} · ${$("#attendance-date").value}`;
+        $("#attendance-count").textContent = `${currentStudents.length} នាក់`;
+        const body = $("#attendance-body");
+        if (currentStudents.length === 0) {
+          body.innerHTML = '<tr><td class="table-empty" colspan="3">មិនទាន់មានគរុនិស្សិតក្នុងថ្នាក់នេះទេ។ សូមបន្ថែមឈ្មោះក្នុងផ្ទាំង «គរុនិស្សិត»។</td></tr>';
+          return;
+        }
+        body.innerHTML = currentStudents.map((student, index) => {
+          const status = draft[student.id] || saved[student.id] || "P";
+          const options = STATUSES.map((item) => `
+            <label class="status-option">
+              <input type="radio" name="status-${escapeHtml(student.id)}" value="${item.code}" data-student-id="${escapeHtml(student.id)}" ${status === item.code ? "checked" : ""}>
+              <span>${item.label}</span>
+            </label>`).join("");
+          return `<tr>
+            <td class="number-cell">${index + 1}</td>
+            <td><div class="student-name">${escapeHtml(student.name)}</div><div class="student-id">${escapeHtml(student.id)}</div></td>
+            <td><div class="status-group">${options}</div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function collectDraft() {
+        const key = sessionKey();
+        const previous = drafts[key] || {};
+        const updated = { ...previous };
+        $$("#attendance-body input[type=radio]:checked").forEach((input) => {
+          updated[input.dataset.studentId] = input.value;
+        });
+        drafts[key] = updated;
+        return updated;
+      }
+
+      async function apiRequest(path, options) {
+        let response;
+        try {
+          response = await fetch(path, { credentials: "same-origin", ...options });
+        } catch (error) {
+          throw new Error("មិនអាចភ្ជាប់ទៅ Server បានទេ។ សូមបើក start-server.bat ជាមុនសិន។");
+        }
+        let result;
+        try {
+          result = await response.json();
+        } catch (error) {
+          throw new Error("Server បានផ្ញើចម្លើយមិនត្រឹមត្រូវ។");
+        }
+        if (response.status === 401 && result.menu && MENU_LABELS[result.menu]) {
+          authorizedMenus.delete(result.menu);
+          openMenuPassword(result.menu);
+        }
+        if (!response.ok) throw new Error(result.error || "សំណើមិនអាចបញ្ចប់បានទេ។");
+        return result;
+      }
+
+      async function checkServer() {
+        const status = $("#server-status");
+        try {
+          await apiRequest("/api/health");
+          const setup = await apiRequest("/api/admin/menu-setup-status");
+          setupStatusReady = true;
+          setupRequired = !setup.configured;
+          $("#menu-setup-modal").hidden = !setupRequired;
+          if (setupRequired) switchPage("locked");
+          status.textContent = "Server ភ្ជាប់រួច";
+          status.classList.add("online");
+          status.classList.remove("offline");
+        } catch (error) {
+          status.textContent = "Server មិនទាន់បើក";
+          status.classList.add("offline");
+          status.classList.remove("online");
+          status.title = "សូមចុច start-server.bat ដើម្បីបើក Server រួចសាកម្ដងទៀត។";
+        }
+      }
+
+      async function refreshAdminSession() {
+        if (!authorizedMenus.has("attendance")) return;
+        const key = sessionKey();
+        const params = new URLSearchParams({
+          date: $("#attendance-date").value,
+          grade: $("#attendance-grade").value,
+          subject: $("#attendance-subject").value,
+          shift: $("#attendance-shift").value
+        });
+        try {
+          const result = await apiRequest(`/api/admin/session?${params.toString()}`);
+          records = { ...records, [key]: result.attendance };
+          renderAttendance();
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      }
+
+      async function refreshAdminRoster(menu) {
+        try {
+          const result = await apiRequest(`/api/admin/roster?menu=${encodeURIComponent(menu)}`);
+          students = result.students;
+          renderStudents();
+          renderAttendance();
+          return true;
+        } catch (error) {
+          showToast(error.message, true);
+          return false;
+        }
+      }
+
+      async function refreshAdminReport() {
+        if (!authorizedMenus.has("reports")) return false;
+        const month = $("#report-month").value || monthValue;
+        try {
+          const result = await apiRequest(`/api/admin/attendance?month=${encodeURIComponent(month)}`);
+          const nextRecords = { ...records };
+          Object.keys(nextRecords).forEach((key) => {
+            if (key.split("|")[0].slice(0, 7) === month) delete nextRecords[key];
+          });
+          result.records.forEach((record) => {
+            const key = [record.attendance_date, record.grade, record.subject, record.shift].join("|");
+            if (!nextRecords[key]) nextRecords[key] = {};
+            nextRecords[key][record.student_id] = record.status;
+          });
+          records = nextRecords;
+          renderReport();
+          return true;
+        } catch (error) {
+          showToast(error.message, true);
+          return false;
+        }
+      }
+
+      function renderStudents() {
+        const grade = $("#student-grade-filter").value;
+        const query = $("#student-search").value.trim().toLocaleLowerCase();
+        const visible = students.filter((student) =>
+          (!grade || student.grade === grade) &&
+          (!query || `${student.name} ${student.id}`.toLocaleLowerCase().includes(query))
+        );
+        $("#student-body").innerHTML = visible.length ? visible.map((student, index) => `
+          <tr><td class="number-cell">${index + 1}</td><td>${escapeHtml(student.id)}</td>
+          <td class="student-name">${escapeHtml(student.name)}</td><td>${escapeHtml(student.grade)}</td>
+          <td>${student.has_account
+            ? `<button class="button button-danger button-small" type="button" data-delete-account="${escapeHtml(student.id)}">លុបគណនី</button>`
+            : "មិនទាន់មានគណនី"}</td></tr>`).join("") :
+          '<tr><td class="table-empty" colspan="5">រកមិនឃើញគរុនិស្សិតទេ។</td></tr>';
+        const gradeCount = grade ? students.filter((student) => student.grade === grade).length : students.length;
+        $("#student-footer").textContent = `បង្ហាញ ${visible.length} នាក់ · សរុបក្នុង${grade ? `ថ្នាក់ ${grade}` : "ប្រព័ន្ធ"} ${gradeCount} នាក់`;
+      }
+
+      function renderReport() {
+        const month = $("#report-month").value || monthValue;
+        $("#print-month").textContent = `ប្រចាំខែ ${month}`;
+        const counts = () => ({ P: 0, L: 0, A: 0, T: 0 });
+        const byGrade = Object.fromEntries(GRADES.map((grade) => [grade, counts()]));
+        const bySubject = Object.fromEntries(SUBJECTS.map((subject) => [subject, counts()]));
+        const byStudent = new Map(students.map((student) => [student.id, { student, ...counts() }]));
+        let sessionCount = 0;
+        Object.entries(records).forEach(([key, session]) => {
+          const [date, grade, subject] = key.split("|");
+          if (!date || date.slice(0, 7) !== month) return;
+          sessionCount += 1;
+          Object.entries(session).forEach(([studentId, status]) => {
+            if (!STATUSES.some((item) => item.code === status)) return;
+            if (byGrade[grade]) byGrade[grade][status] += 1;
+            if (bySubject[subject]) bySubject[subject][status] += 1;
+            const studentSummary = byStudent.get(studentId);
+            if (studentSummary) studentSummary[status] += 1;
+          });
+        });
+        const totals = Object.values(byGrade).reduce((sum, item) => {
+          STATUSES.forEach(({ code }) => { sum[code] += item[code]; });
+          return sum;
+        }, counts());
+        const attended = totals.P + totals.L + totals.A + totals.T;
+        const absentPercent = attended ? Math.round((totals.A / attended) * 100) : 0;
+        $("#report-summary").innerHTML = [
+          ["ចំនួនកំណត់ត្រា", sessionCount, "ម៉ោងរៀនដែលបានរក្សាទុក"],
+          ["វត្តមាន", totals.P, "គរុនិស្សិតបានមករៀន"],
+          ["មានច្បាប់", totals.L, "កំណត់ត្រាសុំច្បាប់"],
+          ["គ្មានច្បាប់", totals.A, `${absentPercent}% នៃកំណត់ត្រាវត្តមាន`]
+        ].map(([label, value, hint]) => `<div class="summary-card"><div class="summary-label">${label}</div><div class="summary-value">${value}</div><div class="summary-hint">${hint}</div></div>`).join("");
+
+        function summaryRows(source) {
+          return Object.entries(source).map(([label, total]) => {
+            if (Object.values(total).every((value) => value === 0)) return "";
+            return `<tr><td>${escapeHtml(label)}</td><td>${total.P}</td><td>${total.L}</td><td>${total.A}</td><td>${total.T}</td></tr>`;
+          }).join("");
+        }
+        $("#class-report-body").innerHTML = summaryRows(byGrade) || '<tr><td colspan="5" class="table-empty">មិនមានទិន្នន័យ</td></tr>';
+        $("#subject-report-body").innerHTML = summaryRows(bySubject) || '<tr><td colspan="5" class="table-empty">មិនមានទិន្នន័យ</td></tr>';
+        const studentRows = Array.from(byStudent.values()).filter((item) => item.P + item.L + item.A + item.T > 0);
+        $("#discipline-report-body").innerHTML = studentRows.length ? studentRows.map((item, index) => {
+          const concerning = item.A + item.T;
+          const tone = item.A >= 3 || concerning >= 5 ? "red" : item.A > 0 || item.T >= 2 ? "yellow" : "green";
+          const label = tone === "red" ? "ត្រូវយកចិត្តទុកដាក់" : tone === "yellow" ? "តាមដាន" : "ល្អ";
+          return `<tr><td class="number-cell">${index + 1}</td><td class="student-name">${escapeHtml(item.student.name)}<div class="student-id">${escapeHtml(item.student.id)}</div></td>
+            <td>${escapeHtml(item.student.grade)}</td><td>${item.P}</td><td>${item.L}</td><td>${item.A}</td><td>${item.T}</td>
+            <td><span class="badge badge-${tone}">${label}</span></td></tr>`;
+        }).join("") : '<tr><td colspan="8" class="table-empty">មិនមានកំណត់ត្រាសម្រាប់ខែនេះទេ។</td></tr>';
+        $("#report-empty").hidden = studentRows.length !== 0;
+
+        const studentById = new Map(students.map((student) => [student.id, student]));
+        const attendanceRows = [];
+        Object.entries(records).forEach(([key, session]) => {
+          const [attendanceDate, grade, subject, shift] = key.split("|");
+          if (!attendanceDate || attendanceDate.slice(0, 7) !== month) return;
+          Object.entries(session).forEach(([studentId, status]) => {
+            const statusInfo = STATUSES.find((item) => item.code === status);
+            if (!statusInfo) return;
+            attendanceRows.push({ attendanceDate, grade, subject, shift, studentId, statusInfo });
+          });
+        });
+        $("#attendance-record-body").innerHTML = attendanceRows.length ? attendanceRows.map((record) => {
+          const student = studentById.get(record.studentId);
+          const name = student ? student.name : record.studentId;
+          return `<tr><td>${escapeHtml(record.attendanceDate)}</td>
+            <td class="student-name">${escapeHtml(name)}<div class="student-id">${escapeHtml(record.studentId)}</div></td>
+            <td>${escapeHtml(record.grade)}</td><td>${escapeHtml(record.subject)}</td>
+            <td>${escapeHtml(record.shift)}</td><td>${escapeHtml(record.statusInfo.label)}</td>
+            <td><button class="button button-danger button-small" type="button"
+              data-delete-attendance data-attendance-date="${escapeHtml(record.attendanceDate)}"
+              data-grade="${escapeHtml(record.grade)}"
+              data-student-id="${escapeHtml(record.studentId)}" data-student-name="${escapeHtml(name)}"
+              data-subject="${escapeHtml(record.subject)}" data-shift="${escapeHtml(record.shift)}">លុប</button></td></tr>`;
+        }).join("") : '<tr><td colspan="7" class="table-empty">មិនមានកំណត់ត្រាវត្តមានសម្រាប់ខែនេះទេ។</td></tr>';
+      }
+
+      function csvCell(value) {
+        return `"${String(value).replace(/"/g, '""')}"`;
+      }
+
+      function exportCsv() {
+        const month = $("#report-month").value || monthValue;
+        const rows = [["ប្រភេទ", "ឈ្មោះ", "ថ្នាក់", "វត្តមាន", "មានច្បាប់", "គ្មានច្បាប់", "មកយឺត", "ស្ថានភាព"]];
+        const byStudent = new Map();
+        students.forEach((student) => byStudent.set(student.id, { student, P: 0, L: 0, A: 0, T: 0 }));
+        Object.entries(records).forEach(([key, session]) => {
+          const [date] = key.split("|");
+          if (!date || date.slice(0, 7) !== month) return;
+          Object.entries(session).forEach(([studentId, status]) => {
+            const item = byStudent.get(studentId);
+            if (item && Object.prototype.hasOwnProperty.call(item, status)) item[status] += 1;
+          });
+        });
+        byStudent.forEach((item) => {
+          if (item.P + item.L + item.A + item.T === 0) return;
+          const concerning = item.A + item.T;
+          const label = item.A >= 3 || concerning >= 5 ? "ត្រូវយកចិត្តទុកដាក់" : item.A > 0 || item.T >= 2 ? "តាមដាន" : "ល្អ";
+          rows.push(["គរុនិស្សិត", item.student.name, item.student.grade, item.P, item.L, item.A, item.T, label]);
+        });
+        const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `របាយការណ៍វត្តមាន-${month}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function switchPage(page) {
+        const labels = { locked: "ម៉ឺនុយចម្បង", ...MENU_LABELS };
+        $$(".page").forEach((section) => { section.hidden = section.id !== `page-${page}`; });
+        $$(".nav-button").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+        $("#breadcrumb-current").textContent = labels[page];
+      }
+
+      function openMenuPassword(menu) {
+        pendingMenu = menu;
+        $("#menu-password-title").textContent = `បញ្ចូលលេខសម្ងាត់ «${MENU_LABELS[menu]}»`;
+        $("#menu-password-label").textContent = `លេខសម្ងាត់ម៉ឺនុយ «${MENU_LABELS[menu]}»`;
+        $("#menu-password-input").value = "";
+        $("#menu-password-modal").hidden = false;
+        $("#menu-password-input").focus();
+      }
+
+      async function loadMenu(menu) {
+        if (menu === "attendance") {
+          if (!await refreshAdminRoster(menu)) return;
+          await refreshAdminSession();
+        } else if (menu === "students") {
+          if (!await refreshAdminRoster(menu)) return;
+        } else if (menu === "reports") {
+          if (!await refreshAdminReport()) return;
+        }
+        switchPage(menu);
+      }
+
+      async function requestMenuAccess(menu) {
+        try {
+          if (!setupStatusReady) await checkServer();
+          if (setupRequired) {
+            $("#menu-setup-modal").hidden = false;
+            return;
+          }
+          const result = await apiRequest(`/api/admin/menu-auth?menu=${encodeURIComponent(menu)}`);
+          if (!result.authorized) {
+            openMenuPassword(menu);
+            return;
+          }
+          authorizedMenus.add(menu);
+          await loadMenu(menu);
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      }
+
+      function createStudent(name, id, grade) {
+        const cleanName = name.trim();
+        const cleanId = id.trim() || `ST-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+        if (!cleanName) return { error: "សូមបញ្ចូលឈ្មោះគរុនិស្សិត។" };
+        if (students.some((student) => student.id.toLocaleLowerCase() === cleanId.toLocaleLowerCase())) {
+          return { error: `លេខសម្គាល់ ${cleanId} មានរួចហើយ។` };
+        }
+        return { student: { id: cleanId, name: cleanName, grade } };
+      }
+
+      function parseImport(text) {
+        const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (!lines.length) return { error: "សូមបញ្ចូលបញ្ជីឈ្មោះជាមុនសិន។" };
+        const parsed = lines.map((line) => {
+          const delimiter = line.includes("\t") ? "\t" : ",";
+          const cells = [];
+          let cell = "";
+          let quoted = false;
+          for (let index = 0; index < line.length; index += 1) {
+            const character = line[index];
+            if (character === '"') {
+              if (quoted && line[index + 1] === '"') {
+                cell += '"';
+                index += 1;
+              } else {
+                quoted = !quoted;
+              }
+            } else if (character === delimiter && !quoted) {
+              cells.push(cell.trim());
+              cell = "";
+            } else {
+              cell += character;
+            }
+          }
+          cells.push(cell.trim());
+          return cells.length > 1 ? { id: cells[0], name: cells.slice(1).join(" ").trim() } : { id: "", name: cells[0] };
+        });
+        if (parsed.length && /^(លេខសម្គាល់|id|student\s*id)$/i.test(parsed[0].id) &&
+            /^(ឈ្មោះ|name|student\s*name)$/i.test(parsed[0].name)) parsed.shift();
+        if (!parsed.length) return { error: "មិនមានជួរទិន្នន័យសម្រាប់នាំចូលទេ។" };
+        const seen = new Set(students.map((student) => student.id.toLocaleLowerCase()));
+        for (const [index, row] of parsed.entries()) {
+          if (!row.name) return { error: `ជួរទី ${index + 1} មិនមានឈ្មោះ។` };
+          if (!row.id) continue;
+          const normalized = row.id.toLocaleLowerCase();
+          if (seen.has(normalized)) return { error: `លេខសម្គាល់ ${row.id} ស្ទួន ឬមានរួចហើយក្នុងប្រព័ន្ធ។` };
+          seen.add(normalized);
+        }
+        return { rows: parsed };
+      }
+
+      $$(".nav-button").forEach((button) => button.addEventListener("click", () => requestMenuAccess(button.dataset.page)));
+      $("#menu-setup-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fields = {
+          attendance: ["#setup-attendance-password", "#setup-attendance-confirm"],
+          students: ["#setup-students-password", "#setup-students-confirm"],
+          reports: ["#setup-reports-password", "#setup-reports-confirm"]
+        };
+        const passwords = {};
+        for (const [menu, [passwordSelector, confirmSelector]] of Object.entries(fields)) {
+          const password = $(passwordSelector).value;
+          if (password !== $(confirmSelector).value) {
+            showToast(`លេខសម្ងាត់ម៉ឺនុយ «${MENU_LABELS[menu]}» មិនដូចគ្នាទេ។`, true);
+            $(confirmSelector).focus();
+            return;
+          }
+          passwords[menu] = password;
+        }
+        if (new Set(Object.values(passwords)).size !== Object.keys(fields).length) {
+          showToast("សូមប្រើលេខសម្ងាត់ផ្សេងគ្នាសម្រាប់ម៉ឺនុយនីមួយៗ។", true);
+          return;
+        }
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+          await apiRequest("/api/admin/menu-setup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ passwords })
+          });
+          setupStatusReady = true;
+          setupRequired = false;
+          $("#menu-setup-form").reset();
+          $("#menu-setup-modal").hidden = true;
+          showToast("បានកំណត់លេខសម្ងាត់រួចរាល់។ សូមចុចម៉ឺនុយដើម្បីប្រើប្រាស់។");
+        } catch (error) {
+          showToast(error.message, true);
+          if (error.message.includes("កំណត់រួចហើយ")) await checkServer();
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $("#menu-password-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const menu = pendingMenu;
+        if (!menu) return;
+        const button = event.currentTarget.querySelector("button[type=submit]");
+        button.disabled = true;
+        try {
+          await apiRequest("/api/admin/menu-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ menu, password: $("#menu-password-input").value })
+          });
+          authorizedMenus.add(menu);
+          pendingMenu = "";
+          $("#menu-password-modal").hidden = true;
+          await loadMenu(menu);
+        } catch (error) {
+          showToast(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $$("[data-close-menu-password]").forEach((button) => button.addEventListener("click", () => {
+        $("#menu-password-modal").hidden = true;
+        pendingMenu = "";
+      }));
+      ["#attendance-date", "#attendance-grade", "#attendance-subject", "#attendance-shift"].forEach((selector) => {
+        $(selector).addEventListener("change", refreshAdminSession);
+      });
+      $("#attendance-body").addEventListener("change", (event) => {
+        if (event.target.matches("input[type=radio]")) collectDraft();
+      });
+      $("#mark-all").addEventListener("click", () => {
+        const draft = collectDraft();
+        selectedStudents().forEach((student) => { draft[student.id] = "P"; });
+        renderAttendance();
+      });
+      $("#save-attendance").addEventListener("click", async () => {
+        const list = selectedStudents();
+        if (!list.length) {
+          showToast("មិនមានគរុនិស្សិតក្នុងថ្នាក់នេះទេ។", true);
+          return;
+        }
+        const draft = collectDraft();
+        const key = sessionKey();
+        const attendance = Object.fromEntries(list.map((student) => [student.id, draft[student.id] || "P"]));
+        try {
+          await apiRequest("/api/admin/attendance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              date: $("#attendance-date").value,
+              grade: $("#attendance-grade").value,
+              subject: $("#attendance-subject").value,
+              shift: $("#attendance-shift").value,
+              attendance
+            })
+          });
+          records = { ...records, [key]: attendance };
+          delete drafts[key];
+          renderAttendance();
+          showToast("បានរក្សាទុកវត្តមានដោយជោគជ័យ។");
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+
+      $("#student-grade-filter").addEventListener("change", renderStudents);
+      $("#student-search").addEventListener("input", renderStudents);
+      $("#student-body").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-delete-account]");
+        if (!button) return;
+        const student = students.find((item) => item.id === button.dataset.deleteAccount);
+        if (!student || !student.has_account) return;
+        if (!window.confirm(`តើអ្នកប្រាកដថាចង់លុបគណនីរបស់ ${student.name} (${student.id}) មែនទេ? បញ្ជីគរុនិស្សិត និងប្រវត្តិវត្តមាននឹងនៅដដែល។`)) return;
+        button.disabled = true;
+        try {
+          await apiRequest("/api/admin/account/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ student_id: student.id })
+          });
+          student.has_account = false;
+          renderStudents();
+          showToast(`បានលុបគណនីរបស់ ${student.name} ដោយជោគជ័យ។`);
+        } catch (error) {
+          showToast(error.message, true);
+          button.disabled = false;
+        }
+      });
+      $("#open-add").addEventListener("click", () => { $("#student-modal").hidden = false; $("#new-student-name").focus(); });
+      $("#open-import").addEventListener("click", () => { $("#import-modal").hidden = false; $("#import-text").focus(); });
+      $$("[data-close-modal]").forEach((button) => button.addEventListener("click", () => {
+        button.closest(".modal-backdrop").hidden = true;
+      }));
+      $$(".modal-backdrop").forEach((backdrop) => backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) backdrop.hidden = true;
+      }));
+      $("#student-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const result = createStudent($("#new-student-name").value, $("#new-student-id").value, $("#new-student-grade").value);
+        if (result.error) { showToast(result.error, true); return; }
+        try {
+          await apiRequest("/api/admin/roster", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ students: [result.student] })
+          });
+          students = [...students, result.student];
+          $("#student-form").reset();
+          $("#student-modal").hidden = true;
+          renderStudents();
+          renderAttendance();
+          showToast("បានបន្ថែមគរុនិស្សិតដោយជោគជ័យ។");
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+      $("#import-submit").addEventListener("click", async () => {
+        const result = parseImport($("#import-text").value);
+        if (result.error) { showToast(result.error, true); return; }
+        const grade = $("#import-grade").value;
+        const added = result.rows.map((row, index) => ({
+          id: row.id || `ST-${Date.now().toString(36).toUpperCase()}-${String(index + 1).padStart(3, "0")}`,
+          name: row.name,
+          grade
+        }));
+        const incomingIds = new Set();
+        for (const student of added) {
+          const id = student.id.toLocaleLowerCase();
+          if (incomingIds.has(id) || students.some((existing) => existing.id.toLocaleLowerCase() === id)) {
+            showToast(`លេខសម្គាល់ ${student.id} ស្ទួន ឬមានរួចហើយក្នុងប្រព័ន្ធ។`, true);
+            return;
+          }
+          incomingIds.add(id);
+        }
+        try {
+          await apiRequest("/api/admin/roster", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ students: added })
+          });
+          students = [...students, ...added];
+          $("#import-text").value = "";
+          $("#import-modal").hidden = true;
+          renderStudents();
+          renderAttendance();
+          showToast(`បាននាំចូលគរុនិស្សិត ${added.length} នាក់ដោយជោគជ័យ។`);
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+      $("#report-month").addEventListener("change", refreshAdminReport);
+      $("#attendance-record-body").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-delete-attendance]");
+        if (!button) return;
+        const { attendanceDate, grade, studentId, studentName, subject, shift } = button.dataset;
+        if (!window.confirm(`តើអ្នកប្រាកដថាចង់លុបវត្តមានរបស់ ${studentName} នៅថ្ងៃទី ${attendanceDate} ក្នុងមុខវិជ្ជា ${subject} ម៉ោង ${shift} មែនទេ?`)) return;
+        button.disabled = true;
+        try {
+          await apiRequest("/api/admin/attendance/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              attendance_date: attendanceDate,
+              student_id: studentId,
+              subject,
+              shift
+            })
+          });
+          const key = [attendanceDate, grade, subject, shift].join("|");
+          if (records[key]) {
+            delete records[key][studentId];
+            if (Object.keys(records[key]).length === 0) delete records[key];
+          }
+          if (drafts[key]) {
+            delete drafts[key][studentId];
+            if (Object.keys(drafts[key]).length === 0) delete drafts[key];
+          }
+          renderReport();
+          showToast("បានលុបទិន្នន័យវត្តមានដោយជោគជ័យ។");
+        } catch (error) {
+          showToast(error.message, true);
+          button.disabled = false;
+        }
+      });
+      $("#export-report").addEventListener("click", exportCsv);
+      $("#print-report").addEventListener("click", () => {
+        $("#signature-block").style.display = "block";
+        window.print();
+        window.setTimeout(() => { $("#signature-block").style.display = "none"; }, 500);
+      });
+      $("#admin-logout").addEventListener("click", async () => {
+        try {
+          await apiRequest("/api/admin/menu-logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}"
+          });
+          authorizedMenus.clear();
+          switchPage("locked");
+          showToast("បានចាកចេញពីម៉ឺនុយរដ្ឋបាលទាំងអស់។");
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      });
+      window.addEventListener("afterprint", () => { $("#signature-block").style.display = "none"; });
+
+      switchPage("locked");
+      renderStudents();
+      renderReport();
+      checkServer();
+      window.setInterval(checkServer, 5000);
+      renderAttendance();
+    }());
+  </script>
+</body>
+</html>
